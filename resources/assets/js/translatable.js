@@ -307,14 +307,10 @@
 
         rootEl.dataset.lvtInitialized = '1';
 
-        // Move switcher to the top of card-body (above tabs / multi-column fields) so it stays visible across all tabs.
+        // Place switcher as a flush toolbar at the very top of card-body (above tabs / fields).
         var cardBody = formEl.querySelector('.card-body');
-        var hasTabs = Boolean(formEl.querySelector('.nav-tabs-custom, .nav-tabs'));
-        var insideTabs = Boolean(rootEl.closest('.tab-pane, .nav-tabs-custom'));
-        if (cardBody && (cfg.mountTarget === 'card-body-top' || hasTabs || insideTabs)) {
-            if (cardBody.firstChild !== rootEl) {
-                cardBody.insertBefore(rootEl, cardBody.firstChild);
-            }
+        if (cardBody && cardBody.firstChild !== rootEl) {
+            cardBody.insertBefore(rootEl, cardBody.firstChild);
         }
 
         var activeLocale = cfg.activeLocale;
@@ -572,9 +568,8 @@
                         a.type = 'button';
                         a.className = 'dropdown-item';
                         var meta = cfg.locales[srcCode];
-                        a.textContent = (meta.flag_emoji ? meta.flag_emoji + ' ' : '') +
-                            (cfg.i18n.copy_from_locale || 'Copy from :locale').replace(':locale', srcCode.toUpperCase()) +
-                            ' (' + (meta.native_name || srcCode) + ')';
+                        a.textContent = (cfg.i18n.copy_from_locale || 'Copy from :locale').replace(':locale', srcCode.toUpperCase()) +
+                            (meta.native_name && meta.native_name.toUpperCase() !== srcCode.toUpperCase() ? ' (' + meta.native_name + ')' : '');
                         a.addEventListener('click', function () {
                             copyFromLocale(srcCode);
                         });

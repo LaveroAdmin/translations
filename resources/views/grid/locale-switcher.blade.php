@@ -3,9 +3,6 @@
         <a href="{{ $item['url'] }}"
            class="lvt-grid-locale-btn {{ $item['active'] ? 'active' : '' }}"
            title="{{ $item['label'] }}">
-            @if(!empty($item['flag_emoji']))
-                <span aria-hidden="true">{{ $item['flag_emoji'] }}</span>
-            @endif
             <span>{{ $item['short'] }}</span>
         </a>
     @endforeach

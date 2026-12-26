@@ -31,78 +31,79 @@
      data-mount-target="{{ $mountTarget ?? '' }}"
      data-active-locale="{{ $activeLocale }}">
 
-    <div class="lvt-bar">
-        <div class="lvt-header">
-            <div class="lvt-title">
+    <div class="lvt-toolbar">
+        <div class="lvt-left">
+            <span class="lvt-title">
                 <i class="icon-globe lvt-title-icon"></i>
-                <span>{{ $translations['content_language'] }}</span>
-            </div>
+                <span class="lvt-title-text">{{ $translations['content_language'] }}</span>
+            </span>
 
-            <div class="lvt-actions">
-                <span class="lvt-summary" data-lvt-summary>{{ $summaryText }}</span>
-
-                <div class="dropdown lvt-copy-dropdown">
+            <div class="lvt-locales" role="tablist" aria-label="{{ $translations['content_language'] }}">
+                @foreach($locales as $code => $meta)
+                    @php
+                        $statusClass = 'lvt-status-' . $meta['status'];
+                        $isActive = $code === $activeLocale;
+                        $statusLabel = $translations['status_' . $meta['status']] ?? $meta['status'];
+                        $tooltip = $meta['native_name'] . ' — ' . $statusLabel . ' (' . $meta['filled'] . '/' . $meta['total'] . ')';
+                    @endphp
                     <button type="button"
-                            class="btn btn-sm lvt-copy-btn dropdown-toggle"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
-                            data-lvt-copy-toggle>
-                        <i class="icon-copy me-1"></i>{{ $translations['copy_from'] }}
+                            role="tab"
+                            aria-selected="{{ $isActive ? 'true' : 'false' }}"
+                            class="lvt-locale-btn {{ $isActive ? 'active' : '' }} {{ $statusClass }} {{ $meta['has_errors'] ? 'has-error' : '' }}"
+                            data-lvt-locale="{{ $code }}"
+                            title="{{ $tooltip }}">
+                        <span class="lvt-dot" data-lvt-dot></span>
+                        <span class="lvt-code">{{ $meta['short'] }}</span>
+                        @if(!empty($meta['native_name']) && strtoupper($meta['native_name']) !== $meta['short'])
+                            <span class="lvt-native">{{ $meta['native_name'] }}</span>
+                        @endif
+                        <span class="lvt-count" data-lvt-count>{{ $meta['filled'] }}/{{ $meta['total'] }}</span>
+                        @if($meta['has_errors'])
+                            <span class="lvt-error-dot" aria-label="Validation error">!</span>
+                        @endif
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end lvt-copy-menu" data-lvt-copy-menu>
-                        <li class="dropdown-item-text text-muted small">{{ $translations['no_source_translations'] }}</li>
-                    </ul>
-                </div>
-
-                <button type="button"
-                        class="btn btn-sm lvt-clear-btn"
-                        data-lvt-clear-btn
-                        title="{{ $translations['delete_translation'] }}"
-                        aria-label="{{ $translations['delete_translation'] }}">
-                    <i class="icon-eraser"></i>
-                </button>
+                @endforeach
             </div>
         </div>
 
-        <div class="lvt-locales" role="tablist" aria-label="{{ $translations['content_language'] }}">
-            @foreach($locales as $code => $meta)
-                @php
-                    $statusClass = 'lvt-status-' . $meta['status'];
-                    $isActive = $code === $activeLocale;
-                    $statusLabel = $translations['status_' . $meta['status']] ?? $meta['status'];
-                    $tooltip = $meta['native_name'] . ' — ' . $statusLabel . ' (' . $meta['filled'] . '/' . $meta['total'] . ')';
-                @endphp
+        <div class="lvt-actions">
+            <span class="lvt-summary" data-lvt-summary>{{ $summaryText }}</span>
+
+            <div class="dropdown lvt-copy-dropdown">
                 <button type="button"
-                        role="tab"
-                        aria-selected="{{ $isActive ? 'true' : 'false' }}"
-                        class="lvt-locale-btn {{ $isActive ? 'active' : '' }} {{ $statusClass }} {{ $meta['has_errors'] ? 'has-error' : '' }}"
-                        data-lvt-locale="{{ $code }}"
-                        title="{{ $tooltip }}">
-                    <span class="lvt-dot" data-lvt-dot></span>
-                    <span class="lvt-code">{{ $meta['short'] }}</span>
-                    @if(!empty($meta['flag_emoji']))
-                        <span class="lvt-flag" aria-hidden="true">{{ $meta['flag_emoji'] }}</span>
-                    @endif
-                    <span class="lvt-count" data-lvt-count>{{ $meta['filled'] }}/{{ $meta['total'] }}</span>
-                    @if($meta['has_errors'])
-                        <span class="lvt-error-dot" aria-label="Validation error">!</span>
-                    @endif
+                        class="btn btn-sm lvt-copy-btn dropdown-toggle"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        data-lvt-copy-toggle>
+                    <i class="icon-copy"></i>
+                    <span>{{ $translations['copy_from'] }}</span>
                 </button>
-            @endforeach
-        </div>
-
-        <div class="lvt-empty-state {{ $isInitialMissing ? '' : 'd-none' }}" data-lvt-empty-state>
-            <div class="lvt-empty-state-text">
-                <i class="icon-info-circle me-1"></i>
-                <span data-lvt-empty-text>
-                    {{ str_replace(':locale', strtoupper($activeLocale), $translations['translation_not_created']) }}
-                </span>
+                <ul class="dropdown-menu dropdown-menu-end lvt-copy-menu" data-lvt-copy-menu>
+                    <li class="dropdown-item-text text-muted small">{{ $translations['no_source_translations'] }}</li>
+                </ul>
             </div>
-            <div class="lvt-empty-state-actions" data-lvt-empty-copy-actions></div>
-        </div>
 
-        <div class="lvt-notice d-none" data-lvt-notice role="status"></div>
+            <button type="button"
+                    class="btn btn-sm lvt-clear-btn"
+                    data-lvt-clear-btn
+                    title="{{ $translations['delete_translation'] }}"
+                    aria-label="{{ $translations['delete_translation'] }}">
+                <i class="icon-eraser"></i>
+            </button>
+        </div>
     </div>
+
+    <div class="lvt-empty-state {{ $isInitialMissing ? '' : 'd-none' }}" data-lvt-empty-state>
+        <div class="lvt-empty-state-text">
+            <i class="icon-info-circle me-1"></i>
+            <span data-lvt-empty-text>
+                {{ str_replace(':locale', strtoupper($activeLocale), $translations['translation_not_created']) }}
+            </span>
+        </div>
+        <div class="lvt-empty-state-actions" data-lvt-empty-copy-actions></div>
+    </div>
+
+    <div class="lvt-notice d-none" data-lvt-notice role="status"></div>
 
     <div class="lvt-store d-none" data-lvt-store>
         @foreach($locales as $code => $meta)
