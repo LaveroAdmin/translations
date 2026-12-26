@@ -102,10 +102,12 @@ class TranslationsController
         $source = (string) $request->get('source', 'en');
         $group = (string) $request->get('group', '_json');
 
-        $data = $this->service->getTranslations($source, $locale, $group);
+        $data = $this->service->loadTranslations($source, $locale, $group);
         $export = [];
-        foreach ($data['rows'] ?? [] as $row) {
-            $export[$row['key']] = $row['target'] ?? '';
+        foreach ($data['items'] ?? [] as $row) {
+            if (isset($row['key'])) {
+                $export[$row['key']] = $row['target'] ?? '';
+            }
         }
 
         $filename = preg_replace('/[^a-zA-Z0-9_\-]/', '_', "{$locale}_{$group}") . '.json';

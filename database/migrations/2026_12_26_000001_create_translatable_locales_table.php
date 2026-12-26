@@ -9,12 +9,14 @@ class CreateTranslatableLocalesTable extends Migration
     public function up(): void
     {
         $tableName = config('translatable.database_locales_table', 'translatable_locales');
+        $connection = config('admin.database.connection') ?: config('database.default');
+        $schema = Schema::connection($connection);
 
-        if (Schema::hasTable($tableName)) {
+        if ($schema->hasTable($tableName)) {
             return;
         }
 
-        Schema::create($tableName, function (Blueprint $table) {
+        $schema->create($tableName, function (Blueprint $table) {
             $table->id();
             $table->string('code', 16)->unique();
             $table->string('name', 100);
@@ -31,7 +33,8 @@ class CreateTranslatableLocalesTable extends Migration
     public function down(): void
     {
         $tableName = config('translatable.database_locales_table', 'translatable_locales');
+        $connection = config('admin.database.connection') ?: config('database.default');
 
-        Schema::dropIfExists($tableName);
+        Schema::connection($connection)->dropIfExists($tableName);
     }
 }

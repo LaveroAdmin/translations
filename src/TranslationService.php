@@ -148,19 +148,95 @@ class TranslationService
      * @param string $group
      * @return array
      */
+    /**
+     * Validate a translation locale segment against path traversal.
+     *
+     * @param string $locale Locale code.
+     *
+     * @return string
+     *
+     * @throws \InvalidArgumentException When the locale code is invalid.
+     */
+    protected function validateLocale(string $locale): string
+    {
+        if (!preg_match('/\A[a-zA-Z0-9_-]{2,16}\z/', $locale)) {
+            throw new \InvalidArgumentException('Invalid locale identifier.');
+        }
+
+        return $locale;
+    }
+
+    /**
+     * Validate a translation group name against path traversal.
+     *
+     * @param string $group Group name or `_json`.
+     *
+     * @return string
+     *
+     * @throws \InvalidArgumentException When the group name is invalid.
+     */
+    protected function validateGroup(string $group): string
+    {
+        if ($group === '_json') {
+            return $group;
+        }
+
+        if (!preg_match('/\A[a-zA-Z0-9_-]{1,64}\z/', $group)) {
+            throw new \InvalidArgumentException('Invalid translation group identifier.');
+        }
+
+        return $group;
+    }
+
+    /**
+     * Verify a target file path stays inside the configured language directory.
+     *
+     * @param string $candidate Absolute path candidate.
+     *
+     * @return string
+     *
+     * @throws \InvalidArgumentException When the resolved path escapes the language directory.
+     */
+    protected function assertInsideLangPath(string $candidate): string
+    {
+        $root = realpath($this->getLangPath());
+        if ($root === false) {
+            throw new \InvalidArgumentException('Language directory does not exist.');
+        }
+
+        $root = rtrim($root, DIRECTORY_SEPARATOR);
+        $real = realpath($candidate);
+        if ($real !== false) {
+            if (strpos($real, $root . DIRECTORY_SEPARATOR) !== 0) {
+                throw new \InvalidArgumentException('Translation file path escapes language directory.');
+            }
+
+            return $real;
+        }
+
+        $parent = realpath(dirname($candidate));
+        if ($parent === false || ($parent !== $root && strpos($parent, $root . DIRECTORY_SEPARATOR) !== 0)) {
+            throw new \InvalidArgumentException('Translation file path escapes language directory.');
+        }
+
+        return $parent . DIRECTORY_SEPARATOR . basename($candidate);
+    }
+
     protected function loadFile(string $locale, string $group): array
     {
+        $locale = $this->validateLocale($locale);
+        $group = $this->validateGroup($group);
         $path = $this->getLangPath();
 
         if ($group === '_json') {
-            $file = $path . '/' . $locale . '.json';
+            $file = $this->assertInsideLangPath($path . '/' . $locale . '.json');
             if (File::exists($file)) {
                 return json_decode(File::get($file), true) ?: [];
             }
             return [];
         }
 
-        $file = $path . '/' . $locale . '/' . $group . '.php';
+        $file = $this->assertInsideLangPath($path . '/' . $locale . '/' . $group . '.php');
         if (File::exists($file)) {
             $data = include $file;
             return is_array($data) ? $data : [];
@@ -179,10 +255,12 @@ class TranslationService
      */
     public function saveTranslations(string $locale, string $group, array $translations): bool
     {
+        $locale = $this->validateLocale($locale);
+        $group = $this->validateGroup($group);
         $path = $this->getLangPath();
 
         if ($group === '_json') {
-            $file = $path . '/' . $locale . '.json';
+            $file = $this->assertInsideLangPath($path . '/' . $locale . '.json');
             $existing = File::exists($file) ? (json_decode(File::get($file), true) ?: []) : [];
             $merged = array_merge($existing, $translations);
             ksort($merged);
@@ -195,7 +273,7 @@ class TranslationService
             File::makeDirectory($dir, 0755, true);
         }
 
-        $file = $dir . '/' . $group . '.php';
+        $file = $this->assertInsideLangPath($dir . '/' . $group . '.php');
         $existing = File::exists($file) ? (include $file) : [];
         if (!is_array($existing)) {
             $existing = [];
