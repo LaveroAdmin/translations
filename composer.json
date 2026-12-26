@@ -1,11 +1,15 @@
 {
     "name": "laveroadmin/translations",
-    "description": "Translation and localization manager for LaveroAdmin",
+    "description": "Unified translation & multilingual content manager for LaveroAdmin: PHP/JSON lang files editor plus multilingual Eloquent models, migration generator, single-switcher Form Builder UI, Grid sorting/filtering, fallback, and SEO integration.",
     "type": "library",
     "keywords": [
         "lavero-admin",
+        "laveroadmin",
         "translations",
+        "translatable",
+        "multilingual",
         "localization",
+        "eloquent",
         "lang",
         "i18n"
     ],
@@ -19,12 +23,20 @@
         }
     ],
     "require": {
-        "php": ">=8.1",
+        "php": ">=8.0",
         "laveroadmin/laveroadmin": "^1.0"
+    },
+    "suggest": {
+        "laveroadmin/seo": "Optional integration for localized SEO meta tags and hreflang alternates."
     },
     "autoload": {
         "psr-4": {
             "LaveroAdmin\\Admin\\Translations\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "LaveroAdmin\\Admin\\Translations\\Tests\\": "tests/"
         }
     },
     "extra": {
@@ -33,5 +45,8 @@
                 "LaveroAdmin\\Admin\\Translations\\TranslationsServiceProvider"
             ]
         }
+    },
+    "scripts": {
+        "test": "phpunit"
     }
 }
