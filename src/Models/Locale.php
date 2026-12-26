@@ -19,6 +19,23 @@ class Locale extends Model
         'sort_order'  => 'int',
     ];
 
+    /**
+     * Create a new Eloquent model instance using the admin database connection.
+     *
+     * @param array<string, mixed> $attributes Initial model attributes.
+     */
+    public function __construct(array $attributes = [])
+    {
+        if (function_exists('config')) {
+            $connection = config('admin.database.connection') ?: config('database.default');
+            if (is_string($connection) && $connection !== '') {
+                $this->setConnection($connection);
+            }
+        }
+
+        parent::__construct($attributes);
+    }
+
     public function getTable(): string
     {
         return (string) config('translatable.database_locales_table', 'translatable_locales');

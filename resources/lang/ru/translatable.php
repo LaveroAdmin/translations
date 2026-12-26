@@ -28,7 +28,10 @@ return [
     'locale_is_fallback'       => 'Резервный (Fallback)',
     'locale_enabled'           => 'Включён',
     'locale_sort_order'        => 'Порядок',
-    'locale_code_help'         => 'ISO-код, например: ru, en, de, pt-BR',
-    'locale_flag_help'         => 'Двухбуквенный код страны для флага, например: ru, gb, de',
-    'locale_unique_error'      => 'Значение поля :attribute уже занято для языка :locale.',
+    'locale_code_help'            => 'ISO-код, например: ru, en, de, pt-BR',
+    'locale_flag_help'            => 'Двухбуквенный код страны для флага, например: ru, gb, de',
+    'locale_unique_error'         => 'Значение поля :attribute уже занято для языка :locale.',
+    'locales_table_missing_title' => 'Таблица языков контента ещё не создана',
+    'locales_table_missing_body'  => 'Таблица базы данных «:table» ещё не создана. Выполните миграции, чтобы управлять языками контента из админ-панели:',
+    'locales_table_missing_hint'  => 'До выполнения миграций автоматически используются языки из config/translatable.php.',
 ];

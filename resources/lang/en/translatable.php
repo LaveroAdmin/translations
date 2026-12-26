@@ -28,7 +28,10 @@ return [
     'locale_is_fallback'       => 'Fallback',
     'locale_enabled'           => 'Enabled',
     'locale_sort_order'        => 'Sort Order',
-    'locale_code_help'         => 'ISO code, e.g. ru, en, de, pt-BR',
-    'locale_flag_help'         => 'Two-letter country code for flag icon, e.g. ru, gb, de',
-    'locale_unique_error'      => 'This :attribute is already used for the :locale locale.',
+    'locale_code_help'            => 'ISO code, e.g. ru, en, de, pt-BR',
+    'locale_flag_help'            => 'Two-letter country code for flag icon, e.g. ru, gb, de',
+    'locale_unique_error'         => 'This :attribute is already used for the :locale locale.',
+    'locales_table_missing_title' => 'Content locales table is not migrated yet',
+    'locales_table_missing_body'  => 'The database table ":table" does not exist yet. Run database migrations to manage content locales from the admin panel:',
+    'locales_table_missing_hint'  => 'Until migrations are run, locales configured in config/translatable.php are used automatically.',
 ];
