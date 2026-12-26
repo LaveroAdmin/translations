@@ -625,6 +625,9 @@
 
         // Sync before LaveroAdmin AJAX save & native form submit.
         var syncAll = function () {
+            if (!document.body.contains(formEl)) {
+                return;
+            }
             captureActiveLocale();
             syncHiddenInputs();
         };
@@ -666,11 +669,14 @@
         registry.initAll();
     }
 
-    // Re-initialize after LaveroAdmin PJAX page swaps.
-    document.addEventListener('pjax:end', function () {
-        registry.initAll();
-    });
-    document.addEventListener('pjax:complete', function () {
-        registry.initAll();
-    });
+    // Re-initialize after LaveroAdmin PJAX page swaps (bind listeners only once).
+    if (!registry._eventsBound) {
+        registry._eventsBound = true;
+        document.addEventListener('pjax:end', function () {
+            registry.initAll();
+        });
+        document.addEventListener('pjax:complete', function () {
+            registry.initAll();
+        });
+    }
 })();

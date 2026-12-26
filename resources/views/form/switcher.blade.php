@@ -117,5 +117,5 @@
         <input type="hidden" name="{{ $deleteKey }}" value="" data-lvt-delete-input>
     </div>
 
-    <script type="application/json" data-lvt-config>{!! $configJson !!}</script>
+    <div class="d-none" data-lvt-config aria-hidden="true">{!! $configJson !!}</div>
 </div>
