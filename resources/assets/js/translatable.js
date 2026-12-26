@@ -307,10 +307,12 @@
 
         rootEl.dataset.lvtInitialized = '1';
 
-        // Place switcher as a flush toolbar at the very top of card-body (above tabs / fields).
-        var cardBody = formEl.querySelector('.card-body');
-        if (cardBody && cardBody.firstChild !== rootEl) {
-            cardBody.insertBefore(rootEl, cardBody.firstChild);
+        // Legacy core fallback: hoist switcher to top of card-body when not rendered via topPanel().
+        if (!rootEl.closest('.lavero-screen-panels')) {
+            var cardBody = formEl.querySelector('.card-body');
+            if (cardBody && cardBody.firstChild !== rootEl) {
+                cardBody.insertBefore(rootEl, cardBody.firstChild);
+            }
         }
 
         var activeLocale = cfg.activeLocale;

@@ -5,6 +5,10 @@
     border-bottom: 1px solid var(--border-color, #e2e8f0);
 }
 
+.lavero-screen-panel--flush > .lavero-translatable-switcher {
+    border-bottom: 0;
+}
+
 /* Remove negative margin applied by LaveroAdmin core `.form .nav-tabs-custom` */
 .lavero-translatable-switcher + .nav-tabs-custom {
     margin-top: 0 !important;

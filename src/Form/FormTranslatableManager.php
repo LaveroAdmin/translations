@@ -542,6 +542,20 @@ class FormTranslatableManager
         $this->switcher->setForm($this->form);
         $this->form->ignore(LocaleSwitcherField::COLUMN_NAME);
 
+        if (method_exists($this->form, 'topPanel')) {
+            $this->switcher->setMountTarget('form-top-panel');
+            $switcher = $this->switcher;
+            $this->form->topPanel(static function () use ($switcher): string {
+                return (string) $switcher->render();
+            }, [
+                'key'      => 'lavero-translatable-switcher',
+                'variant'  => 'flush',
+                'priority' => 10,
+            ]);
+
+            return;
+        }
+
         $hasTabs = $this->form->getTab() !== null;
         $hasRows = $this->form->builder()->hasRows();
 
