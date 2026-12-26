@@ -542,7 +542,7 @@ class FormTranslatableManager
         $this->switcher->setForm($this->form);
         $this->form->ignore(LocaleSwitcherField::COLUMN_NAME);
 
-        $hasTabs = $this->form->getTab() !== null && !$this->form->getTab()->isEmpty();
+        $hasTabs = $this->form->getTab() !== null;
         $hasRows = $this->form->builder()->hasRows();
 
         if (!$hasTabs && !$hasRows) {

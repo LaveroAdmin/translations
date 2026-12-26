@@ -307,10 +307,12 @@
 
         rootEl.dataset.lvtInitialized = '1';
 
-        // Move switcher to the top of card-body when tabs/rows are used.
-        if (cfg.mountTarget === 'card-body-top') {
-            var cardBody = formEl.querySelector('.card-body');
-            if (cardBody && cardBody.firstChild !== rootEl) {
+        // Move switcher to the top of card-body (above tabs / multi-column fields) so it stays visible across all tabs.
+        var cardBody = formEl.querySelector('.card-body');
+        var hasTabs = Boolean(formEl.querySelector('.nav-tabs-custom, .nav-tabs'));
+        var insideTabs = Boolean(rootEl.closest('.tab-pane, .nav-tabs-custom'));
+        if (cardBody && (cfg.mountTarget === 'card-body-top' || hasTabs || insideTabs)) {
+            if (cardBody.firstChild !== rootEl) {
                 cardBody.insertBefore(rootEl, cardBody.firstChild);
             }
         }

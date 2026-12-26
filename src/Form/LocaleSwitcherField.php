@@ -36,7 +36,16 @@ class LocaleSwitcherField extends Field
         FormTranslatableManager::ensureAssetsInjected();
 
         $payload = $this->manager->buildSwitcherPayload();
-        $payload['mountTarget'] = $this->mountTarget;
+        $mountTarget = $this->mountTarget;
+        if ($mountTarget === '' && $this->form !== null) {
+            $hasTabs = $this->form->getTab() !== null && !$this->form->getTab()->isEmpty();
+            $hasRows = $this->form->builder()->hasRows();
+            $hasMultiCols = $this->form->getLayout()->columns()->count() > 1;
+            if ($hasTabs || $hasRows || $hasMultiCols) {
+                $mountTarget = 'card-body-top';
+            }
+        }
+        $payload['mountTarget'] = $mountTarget;
 
         return view($this->view, $payload)->render();
     }
