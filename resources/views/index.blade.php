@@ -4,18 +4,23 @@
         font-size: 13px;
         background-color: #f8f9fa;
         vertical-align: top;
+        white-space: normal !important;
     }
+
     .trans-source-cell {
         background-color: #fafbfc;
         vertical-align: top;
         font-size: 14px;
         color: #495057;
+        white-space: normal !important;
     }
+
     .trans-target-cell textarea {
         font-size: 14px;
         resize: vertical;
         min-height: 38px;
     }
+
     .missing-highlight {
         border-color: #dc3545 !important;
         background-color: #fff8f8;
@@ -56,20 +61,24 @@
             <div class="col-sm-6 col-md-3">
                 <label class="form-label small text-muted mb-1">&nbsp;</label>
                 <div class="input-group input-group-sm">
-                    <input type="text" id="filter-search" class="form-control" placeholder="{{ trans('lavero-admin-translations::translations.search_keys') }}">
+                    <input type="text" id="filter-search" class="form-control"
+                           placeholder="{{ trans('lavero-admin-translations::translations.search_keys') }}">
                     <span class="input-group-text"><i class="icon-search"></i></span>
                 </div>
                 <div class="form-check mt-1">
                     <input class="form-check-input" type="checkbox" id="filter-untranslated">
-                    <label class="form-check-label small text-muted" for="filter-untranslated">{{ trans('lavero-admin-translations::translations.only_untranslated') }}</label>
+                    <label class="form-check-label small text-muted"
+                           for="filter-untranslated">{{ trans('lavero-admin-translations::translations.only_untranslated') }}</label>
                 </div>
             </div>
 
             <div class="col-sm-6 col-md-2 text-end d-flex align-items-end justify-content-end gap-1 flex-wrap">
-                <a href="{{ route('translations-export', ['source' => $sourceLocale, 'target' => $targetLocale, 'group' => $group]) }}" class="btn btn-sm btn-outline-secondary no-ajax" title="{{ trans('lavero-admin-translations::translations.export_json') }}">
+                <a href="{{ route('translations-export', ['source' => $sourceLocale, 'target' => $targetLocale, 'group' => $group]) }}"
+                   class="btn btn-sm btn-outline-secondary no-ajax" title="{{ trans('lavero-admin-translations::translations.export_json') }}">
                     <i class="icon-download"></i>
                 </a>
-                <label class="btn btn-sm btn-outline-secondary mb-0" title="{{ trans('lavero-admin-translations::translations.import_json') }}" style="cursor: pointer;">
+                <label class="btn btn-sm btn-outline-secondary mb-0" title="{{ trans('lavero-admin-translations::translations.import_json') }}"
+                       style="cursor: pointer;">
                     <i class="icon-upload"></i>
                     <input type="file" id="import-json-input" accept=".json" class="d-none">
                 </label>
@@ -89,7 +98,8 @@
                 {{ trans('lavero-admin-translations::translations.total_keys') }}: <span class="badge bg-secondary">{{ $data['total'] }}</span>
             </span>
             <span class="small text-success fw-semibold">
-                {{ trans('lavero-admin-translations::translations.translated') }}: <span class="badge bg-success">{{ $data['translated_count'] }}</span>
+                {{ trans('lavero-admin-translations::translations.translated') }}: <span
+                        class="badge bg-success">{{ $data['translated_count'] }}</span>
             </span>
             @if($data['missing_count'] > 0)
                 <span class="small text-danger fw-semibold">
@@ -100,7 +110,8 @@
 
         <div class="d-flex align-items-center gap-3" style="min-width: 250px;">
             <div class="progress flex-grow-1" style="height: 12px;">
-                <div class="progress-bar bg-success" role="progressbar" style="width: {{ $data['percent'] }}%;" aria-valuenow="{{ $data['percent'] }}" aria-valuemin="0" aria-valuemax="100"></div>
+                <div class="progress-bar bg-success" role="progressbar" style="width: {{ $data['percent'] }}%;" aria-valuenow="{{ $data['percent'] }}"
+                     aria-valuemin="0" aria-valuemax="100"></div>
             </div>
             <span class="small fw-bold">{{ $data['percent'] }}%</span>
         </div>
@@ -128,15 +139,16 @@
         <div class="table-responsive">
             <table class="table table-bordered align-middle mb-0" id="translations-table">
                 <thead class="table-light">
-                    <tr>
-                        <th style="width: 28%;">{{ trans('lavero-admin-translations::translations.key') }}</th>
-                        <th style="width: 36%;">{{ trans('lavero-admin-translations::translations.source_text') }} ({{ strtoupper($sourceLocale) }})</th>
-                        <th style="width: 36%;">{{ trans('lavero-admin-translations::translations.target_text') }} ({{ strtoupper($targetLocale) }})</th>
-                    </tr>
+                <tr>
+                    <th style="width: 28%;">{{ trans('lavero-admin-translations::translations.key') }}</th>
+                    <th style="width: 36%;">{{ trans('lavero-admin-translations::translations.source_text') }} ({{ strtoupper($sourceLocale) }})</th>
+                    <th style="width: 36%;">{{ trans('lavero-admin-translations::translations.target_text') }} ({{ strtoupper($targetLocale) }})</th>
+                </tr>
                 </thead>
                 <tbody>
-                    @foreach($data['items'] as $item)
-                    <tr class="translation-row" data-key="{{ strtolower($item['key']) }}" data-text="{{ strtolower($item['source'].' '.$item['target']) }}">
+                @foreach($data['items'] as $item)
+                    <tr class="translation-row" data-key="{{ strtolower($item['key']) }}"
+                        data-text="{{ strtolower($item['source'].' '.$item['target']) }}">
                         <td class="trans-key-cell">
                             <span class="text-primary fw-medium">{{ $item['key'] }}</span>
                         </td>
@@ -144,10 +156,11 @@
                             {{ $item['source'] ?: '—' }}
                         </td>
                         <td class="trans-target-cell">
-                            <textarea class="form-control translation-input @if($item['is_missing']) missing-highlight @endif" rows="1" data-key="{{ $item['key'] }}">{{ $item['target'] }}</textarea>
+                            <textarea class="form-control translation-input @if($item['is_missing']) missing-highlight @endif" rows="1"
+                                      data-key="{{ $item['key'] }}">{{ $item['target'] }}</textarea>
                         </td>
                     </tr>
-                    @endforeach
+                @endforeach
                 </tbody>
             </table>
         </div>
@@ -174,50 +187,53 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ admin_trans('admin.cancel') }}</button>
-                <button type="button" class="btn btn-primary" id="btn-submit-new-key">{{ trans('lavero-admin-translations::translations.add_key') }}</button>
+                <button type="button" class="btn btn-primary"
+                        id="btn-submit-new-key">{{ trans('lavero-admin-translations::translations.add_key') }}</button>
             </div>
         </div>
     </div>
 </div>
 
 <script data-exec-on-popstate>
-(function () {
-    const saveUrl = '{{ route("translations-save") }}';
-    const addKeyUrl = '{{ route("translations-add-key") }}';
-    const currentLocale = '{{ $targetLocale }}';
-    const currentGroup = '{{ $group }}';
-    const currentSource = '{{ $sourceLocale }}';
+    (function () {
+        const saveUrl = '{{ route("translations-save") }}';
+        const addKeyUrl = '{{ route("translations-add-key") }}';
+        const currentLocale = '{{ $targetLocale }}';
+        const currentGroup = '{{ $group }}';
+        const currentSource = '{{ $sourceLocale }}';
 
-    // Live search & untranslated filter
-    const searchInput = document.getElementById('filter-search');
-    const untranslatedCheck = document.getElementById('filter-untranslated');
-    function applyTranslationFilters() {
-        const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
-        const onlyMissing = untranslatedCheck ? untranslatedCheck.checked : false;
-        document.querySelectorAll('.translation-row').forEach(row => {
-            const key = row.dataset.key || '';
-            const text = row.dataset.text || '';
-            const input = row.querySelector('.translation-input');
-            const isMissing = !input || input.value.trim().length === 0;
-            const matchesQuery = !query || key.includes(query) || text.includes(query);
-            const matchesMissing = !onlyMissing || isMissing;
-            row.style.display = (matchesQuery && matchesMissing) ? '' : 'none';
-        });
-    }
-    if (searchInput) searchInput.addEventListener('input', applyTranslationFilters);
-    if (untranslatedCheck) untranslatedCheck.addEventListener('change', applyTranslationFilters);
+        // Live search & untranslated filter
+        const searchInput = document.getElementById('filter-search');
+        const untranslatedCheck = document.getElementById('filter-untranslated');
 
-    // Import JSON
-    const importInput = document.getElementById('import-json-input');
-    if (importInput) {
-        importInput.addEventListener('change', function () {
-            if (!this.files || !this.files.length) return;
-            const fd = new FormData();
-            fd.append('file', this.files[0]);
-            fd.append('locale', currentLocale);
-            fd.append('group', currentGroup);
-            fd.append('_token', '{{ csrf_token() }}');
-            fetch('{{ route("translations-import") }}', { method: 'POST', body: fd })
+        function applyTranslationFilters() {
+            const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            const onlyMissing = untranslatedCheck ? untranslatedCheck.checked : false;
+            document.querySelectorAll('.translation-row').forEach(row => {
+                const key = row.dataset.key || '';
+                const text = row.dataset.text || '';
+                const input = row.querySelector('.translation-input');
+                const isMissing = !input || input.value.trim().length === 0;
+                const matchesQuery = !query || key.includes(query) || text.includes(query);
+                const matchesMissing = !onlyMissing || isMissing;
+                row.style.display = (matchesQuery && matchesMissing) ? '' : 'none';
+            });
+        }
+
+        if (searchInput) searchInput.addEventListener('input', applyTranslationFilters);
+        if (untranslatedCheck) untranslatedCheck.addEventListener('change', applyTranslationFilters);
+
+        // Import JSON
+        const importInput = document.getElementById('import-json-input');
+        if (importInput) {
+            importInput.addEventListener('change', function () {
+                if (!this.files || !this.files.length) return;
+                const fd = new FormData();
+                fd.append('file', this.files[0]);
+                fd.append('locale', currentLocale);
+                fd.append('group', currentGroup);
+                fd.append('_token', '{{ csrf_token() }}');
+                fetch('{{ route("translations-import") }}', {method: 'POST', body: fd})
                 .then(r => r.json())
                 .then(res => {
                     if (res && res.status) {
@@ -228,80 +244,80 @@
                     }
                 })
                 .catch(() => admin.toastr.error('{{ trans("lavero-admin-translations::translations.import_failed") }}'));
-        });
-    }
-
-    // Auto remove red highlight on typing
-    document.querySelectorAll('.translation-input').forEach(input => {
-        input.addEventListener('input', function () {
-            if (this.value.trim().length > 0) {
-                this.classList.remove('missing-highlight');
-            } else {
-                this.classList.add('missing-highlight');
-            }
-        });
-    });
-
-    // Save All
-    const btnSave = document.getElementById('btn-save-translations');
-    if (btnSave) {
-        btnSave.addEventListener('click', function () {
-            const translations = {};
-            document.querySelectorAll('.translation-input').forEach(input => {
-                translations[input.dataset.key] = input.value;
             });
+        }
 
-            const origHtml = btnSave.innerHTML;
-            btnSave.disabled = true;
-            btnSave.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> ...';
-
-            admin.ajax.post(saveUrl, {
-                locale: currentLocale,
-                group: currentGroup,
-                translations: translations
-            }, function (res) {
-                btnSave.disabled = false;
-                btnSave.innerHTML = origHtml;
-
-                if (res && res.data && res.data.status) {
-                    admin.toastr.success(res.data.message);
+        // Auto remove red highlight on typing
+        document.querySelectorAll('.translation-input').forEach(input => {
+            input.addEventListener('input', function () {
+                if (this.value.trim().length > 0) {
+                    this.classList.remove('missing-highlight');
                 } else {
-                    admin.toastr.error(res && res.data ? res.data.message : 'Error');
+                    this.classList.add('missing-highlight');
                 }
             });
         });
-    }
 
-    // Add Key
-    const btnSubmitKey = document.getElementById('btn-submit-new-key');
-    if (btnSubmitKey) {
-        btnSubmitKey.addEventListener('click', function () {
-            const key = document.getElementById('new-key-name').value.trim();
-            const value = document.getElementById('new-key-value').value;
+        // Save All
+        const btnSave = document.getElementById('btn-save-translations');
+        if (btnSave) {
+            btnSave.addEventListener('click', function () {
+                const translations = {};
+                document.querySelectorAll('.translation-input').forEach(input => {
+                    translations[input.dataset.key] = input.value;
+                });
 
-            if (!key) {
-                admin.toastr.error('Key name cannot be empty');
-                return;
-            }
+                const origHtml = btnSave.innerHTML;
+                btnSave.disabled = true;
+                btnSave.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> ...';
 
-            admin.ajax.post(addKeyUrl, {
-                group: currentGroup,
-                target: currentLocale,
-                source: currentSource,
-                key: key,
-                value: value
-            }, function (res) {
-                if (res && res.data && res.data.status) {
-                    admin.toastr.success(res.data.message);
-                    const modalEl = document.getElementById('modal-add-key');
-                    const modal = bootstrap.Modal.getInstance(modalEl);
-                    if (modal) modal.hide();
-                    setTimeout(() => admin.ajax.reload(), 600);
-                } else {
-                    admin.toastr.error(res && res.data ? res.data.message : 'Error');
-                }
+                admin.ajax.post(saveUrl, {
+                    locale: currentLocale,
+                    group: currentGroup,
+                    translations: translations
+                }, function (res) {
+                    btnSave.disabled = false;
+                    btnSave.innerHTML = origHtml;
+
+                    if (res && res.data && res.data.status) {
+                        admin.toastr.success(res.data.message);
+                    } else {
+                        admin.toastr.error(res && res.data ? res.data.message : 'Error');
+                    }
+                });
             });
-        });
-    }
-})();
+        }
+
+        // Add Key
+        const btnSubmitKey = document.getElementById('btn-submit-new-key');
+        if (btnSubmitKey) {
+            btnSubmitKey.addEventListener('click', function () {
+                const key = document.getElementById('new-key-name').value.trim();
+                const value = document.getElementById('new-key-value').value;
+
+                if (!key) {
+                    admin.toastr.error('Key name cannot be empty');
+                    return;
+                }
+
+                admin.ajax.post(addKeyUrl, {
+                    group: currentGroup,
+                    target: currentLocale,
+                    source: currentSource,
+                    key: key,
+                    value: value
+                }, function (res) {
+                    if (res && res.data && res.data.status) {
+                        admin.toastr.success(res.data.message);
+                        const modalEl = document.getElementById('modal-add-key');
+                        const modal = bootstrap.Modal.getInstance(modalEl);
+                        if (modal) modal.hide();
+                        setTimeout(() => admin.ajax.reload(), 600);
+                    } else {
+                        admin.toastr.error(res && res.data ? res.data.message : 'Error');
+                    }
+                });
+            });
+        }
+    })();
 </script>
