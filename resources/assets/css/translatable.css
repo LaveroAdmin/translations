@@ -447,6 +447,25 @@
     color: #cbd5e1;
 }
 
+[data-bs-theme="dark"] .lvt-grid-pill.lvt-pill-complete {
+    background: var(--la-success-soft-bg, rgba(16, 185, 129, 0.14));
+    border-color: var(--la-success-soft-border, rgba(16, 185, 129, 0.30));
+    color: var(--la-success-soft-text, #6ee7b7);
+}
+
+[data-bs-theme="dark"] .lvt-grid-pill.lvt-pill-partial {
+    background: var(--la-warning-soft-bg, rgba(245, 158, 11, 0.14));
+    border-color: var(--la-warning-soft-border, rgba(245, 158, 11, 0.30));
+    color: var(--la-warning-soft-text, #fcd34d);
+}
+
+[data-bs-theme="dark"] .lvt-grid-pill.lvt-pill-missing,
+[data-bs-theme="dark"] .lvt-grid-fallback-tag {
+    background: var(--la-surface-subtle, #172033);
+    border-color: var(--la-border-strong, #334155);
+    color: var(--la-text-muted, #94a3b8);
+}
+
 [data-bs-theme="dark"] .lavero-translatable-switcher .lvt-empty-state {
     background: rgba(245, 158, 11, 0.08);
     border-top-color: rgba(245, 158, 11, 0.28);
