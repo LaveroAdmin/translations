@@ -47,7 +47,7 @@ class LocaleController extends AdminController
         <div class="alert alert-warning mb-0" role="alert">
             <h5 class="alert-heading mb-2">{$title}</h5>
             <p class="mb-2">{$body}</p>
-            <p class="mb-2"><code>php artisan migrate</code></p>
+            <p class="mb-2"><code class="la-code">php artisan migrate</code></p>
             <p class="mb-0 small text-muted">{$hint}</p>
         </div>
     </div>
