@@ -1,17 +1,18 @@
 <style>
     .trans-key-cell {
-        font-family: Consolas, "Courier New", monospace;
+        font-family: var(--la-font-mono, Consolas, "Courier New", monospace);
         font-size: 13px;
-        background-color: #f8f9fa;
+        background-color: var(--la-surface-subtle, #f1f5f9);
+        color: var(--la-text-strong, #0f172a);
         vertical-align: top;
         white-space: normal !important;
     }
 
     .trans-source-cell {
-        background-color: #fafbfc;
+        background-color: var(--la-bg, #f8fafc);
         vertical-align: top;
         font-size: 14px;
-        color: #495057;
+        color: var(--la-text-secondary, #475569);
         white-space: normal !important;
     }
 
@@ -22,8 +23,8 @@
     }
 
     .missing-highlight {
-        border-color: #dc3545 !important;
-        background-color: #fff8f8;
+        border-color: var(--la-danger, #dc2626) !important;
+        background-color: var(--la-danger-soft-bg, #fef2f2);
     }
 </style>
 
