@@ -39,6 +39,8 @@ php artisan admin:import translations
 Optional publish tags:
 
 ```bash
+php artisan admin:publish translations
+php artisan vendor:publish --tag=lavero-admin-translations-views
 php artisan vendor:publish --tag=lavero-admin-translations-lang
 php artisan vendor:publish --tag=lavero-admin-translations-assets
 php artisan vendor:publish --tag=lavero-admin-translations-migrations
@@ -49,7 +51,7 @@ php artisan vendor:publish --tag=lavero-admin-translations-migrations
 ## Part 1: Language Files Manager (`/admin/translations`)
 
 - Side-by-side comparison of source and target locales.
-- Edits nested PHP arrays (`lang/{locale}/*.php`) with atomic file writes and root JSON files (`lang/{locale}.json`).
+- Edits nested PHP arrays (`lang/{locale}/*.php`), published extension language files (`lang/vendor/{namespace}/{locale}/*.php`, shown as `vendor/{namespace}/{group}`), and root JSON files (`lang/{locale}.json`) with atomic file writes.
 - Progress metrics showing total, translated, and missing keys.
 - Filter by untranslated keys and live search.
 - Add new keys directly from the UI.

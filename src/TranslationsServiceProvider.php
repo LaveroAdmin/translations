@@ -73,19 +73,20 @@ class TranslationsServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(__DIR__ . '/../resources/views', 'lavero-admin-translations');
         $this->loadTranslationsFrom(__DIR__ . '/../resources/lang', 'lavero-admin-translations');
-        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
+        $this->loadUnpublishedMigrations(__DIR__ . '/../database/migrations');
 
         $this->registerPublishing();
         $this->registerCommands();
         $this->registerLaveroAdminIntegration();
     }
 
+    /**
+     * Register publishable resources for safe customization.
+     *
+     * @return void
+     */
     protected function registerPublishing(): void
     {
-        if (!$this->app->runningInConsole()) {
-            return;
-        }
-
         $langPath = function_exists('lang_path')
             ? lang_path('vendor/lavero-admin-translations')
             : resource_path('lang/vendor/lavero-admin-translations');
@@ -93,6 +94,10 @@ class TranslationsServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__ . '/../config/translatable.php' => config_path('translatable.php'),
         ], 'lavero-admin-translations-config');
+
+        $this->publishes([
+            __DIR__ . '/../resources/views' => resource_path('views/vendor/lavero-admin-translations'),
+        ], 'lavero-admin-translations-views');
 
         $this->publishes([
             __DIR__ . '/../resources/lang' => $langPath,
@@ -105,6 +110,24 @@ class TranslationsServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__ . '/../database/migrations' => database_path('migrations'),
         ], 'lavero-admin-translations-migrations');
+    }
+
+    /**
+     * Register package migrations that have not been published to the application.
+     *
+     * @param string $directory Absolute path to the package migrations directory.
+     *
+     * @return void
+     */
+    protected function loadUnpublishedMigrations(string $directory): void
+    {
+        $this->callAfterResolving('migrator', static function ($migrator) use ($directory): void {
+            foreach (glob($directory . '/*.php') ?: [] as $file) {
+                if (!file_exists(database_path('migrations/' . basename($file)))) {
+                    $migrator->path($file);
+                }
+            }
+        });
     }
 
     protected function registerCommands(): void

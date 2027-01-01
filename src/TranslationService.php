@@ -38,7 +38,20 @@ class TranslationService
         if (File::isDirectory($path)) {
             $dirs = File::directories($path);
             foreach ($dirs as $dir) {
-                $locales[] = basename($dir);
+                $name = basename($dir);
+                if ($name === 'vendor') {
+                    continue;
+                }
+                $locales[] = $name;
+            }
+
+            $vendorPath = $path . '/vendor';
+            if (File::isDirectory($vendorPath)) {
+                foreach (File::directories($vendorPath) as $namespaceDir) {
+                    foreach (File::directories($namespaceDir) as $localeDir) {
+                        $locales[] = basename($localeDir);
+                    }
+                }
             }
 
             $jsonFiles = File::glob($path . '/*.json');
@@ -58,9 +71,9 @@ class TranslationService
     }
 
     /**
-     * Get translation groups/files.
+     * Get translation groups/files, including published `vendor/<namespace>/<group>` files.
      *
-     * @return array
+     * @return array<int, string>
      */
     public function getGroups(): array
     {
@@ -68,10 +81,39 @@ class TranslationService
         $groups = [];
 
         if (File::isDirectory($path)) {
-            $phpFiles = File::allFiles($path);
-            foreach ($phpFiles as $file) {
-                if ($file->getExtension() === 'php') {
-                    $groups[] = pathinfo($file->getFilename(), PATHINFO_FILENAME);
+            foreach (File::directories($path) as $dir) {
+                $dirName = basename($dir);
+                if ($dirName === 'vendor') {
+                    continue;
+                }
+
+                foreach (File::files($dir) as $file) {
+                    if ($file->getExtension() === 'php') {
+                        $groups[] = pathinfo($file->getFilename(), PATHINFO_FILENAME);
+                    }
+                }
+            }
+
+            $vendorPath = $path . '/vendor';
+            if (File::isDirectory($vendorPath)) {
+                foreach (File::directories($vendorPath) as $namespaceDir) {
+                    $namespace = basename($namespaceDir);
+                    if (!preg_match('/\A[a-zA-Z0-9_-]{1,64}\z/', $namespace)) {
+                        continue;
+                    }
+
+                    foreach (File::directories($namespaceDir) as $localeDir) {
+                        foreach (File::files($localeDir) as $file) {
+                            if ($file->getExtension() !== 'php') {
+                                continue;
+                            }
+
+                            $name = pathinfo($file->getFilename(), PATHINFO_FILENAME);
+                            if (preg_match('/\A[a-zA-Z0-9_-]{1,64}\z/', $name)) {
+                                $groups[] = 'vendor/' . $namespace . '/' . $name;
+                            }
+                        }
+                    }
                 }
             }
 
@@ -181,11 +223,45 @@ class TranslationService
             return $group;
         }
 
-        if (!preg_match('/\A[a-zA-Z0-9_-]{1,64}\z/', $group)) {
-            throw new \InvalidArgumentException('Invalid translation group identifier.');
+        if (preg_match('/\A[a-zA-Z0-9_-]{1,64}\z/', $group)) {
+            return $group;
         }
 
-        return $group;
+        if (preg_match('/\Avendor\/[a-zA-Z0-9_-]{1,64}\/[a-zA-Z0-9_-]{1,64}\z/', $group)) {
+            return $group;
+        }
+
+        throw new \InvalidArgumentException('Invalid translation group identifier.');
+    }
+
+    /**
+     * Resolve the directory and PHP file path for a standard or published vendor group.
+     *
+     * @param string $locale Validated locale code.
+     * @param string $group  Validated group name (`admin` or `vendor/<namespace>/<file>`).
+     *
+     * @return array{dir: string, file: string}
+     */
+    protected function resolveGroupFile(string $locale, string $group): array
+    {
+        $path = $this->getLangPath();
+
+        if (str_starts_with($group, 'vendor/')) {
+            [, $namespace, $name] = explode('/', $group, 3);
+            $dir = $path . '/vendor/' . $namespace . '/' . $locale;
+
+            return [
+                'dir'  => $dir,
+                'file' => $dir . '/' . $name . '.php',
+            ];
+        }
+
+        $dir = $path . '/' . $locale;
+
+        return [
+            'dir'  => $dir,
+            'file' => $dir . '/' . $group . '.php',
+        ];
     }
 
     /**
@@ -229,28 +305,33 @@ class TranslationService
         $path = $this->getLangPath();
 
         if ($group === '_json') {
-            $file = $this->assertInsideLangPath($path . '/' . $locale . '.json');
-            if (File::exists($file)) {
-                return json_decode(File::get($file), true) ?: [];
+            $candidate = $path . '/' . $locale . '.json';
+            if (!File::exists($candidate)) {
+                return [];
             }
+
+            $file = $this->assertInsideLangPath($candidate);
+            return json_decode(File::get($file), true) ?: [];
+        }
+
+        $resolved = $this->resolveGroupFile($locale, $group);
+        if (!File::exists($resolved['file'])) {
             return [];
         }
 
-        $file = $this->assertInsideLangPath($path . '/' . $locale . '/' . $group . '.php');
-        if (File::exists($file)) {
-            $data = include $file;
-            return is_array($data) ? $data : [];
-        }
+        $file = $this->assertInsideLangPath($resolved['file']);
+        $data = include $file;
 
-        return [];
+        return is_array($data) ? $data : [];
     }
 
     /**
      * Save translation keys into file.
      *
-     * @param string $locale
-     * @param string $group
-     * @param array $translations [key => value]
+     * @param string               $locale       Target locale code.
+     * @param string               $group        Group name (`admin`, `_json`, or `vendor/<namespace>/<file>`).
+     * @param array<string, mixed> $translations Key/value pairs to merge into the file.
+     *
      * @return bool
      */
     public function saveTranslations(string $locale, string $group, array $translations): bool
@@ -268,12 +349,13 @@ class TranslationService
             return (bool)File::put($file, json_encode($merged, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         }
 
-        $dir = $path . '/' . $locale;
+        $resolved = $this->resolveGroupFile($locale, $group);
+        $dir = $resolved['dir'];
         if (!File::isDirectory($dir)) {
             File::makeDirectory($dir, 0755, true);
         }
 
-        $file = $this->assertInsideLangPath($dir . '/' . $group . '.php');
+        $file = $this->assertInsideLangPath($resolved['file']);
         $existing = File::exists($file) ? (include $file) : [];
         if (!is_array($existing)) {
             $existing = [];
